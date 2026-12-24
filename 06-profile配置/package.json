@@ -1,0 +1,29 @@
+{
+  "name": "dsh-profile-desktop",
+  "private": true,
+  "dsh": {
+    "profile": {
+      "bundles": [
+        "@deepseek-ai/dsh-base",
+        "@deepseek-ai/dsh-web-app",
+        "@local/dsh-pentest-kit",
+        "dsh-purge-community",
+        "@deepseek-ai/dsh-experimental-plugin-market-bundle",
+        "@deepseek-ai/dsh-experimental-terminal-bundle",
+        "@deepseek-ai/dsh-experimental-session-titles-bundle",
+        "@deepseek-ai/dsh-experimental-ralph-bundle",
+        "@deepseek-ai/dsh-experimental-badge-skill-bundle",
+        "@deepseek-ai/dsh-experimental-inspector-profile",
+        "@deepseek-ai/dsh-experimental-tool-worktree",
+        "dsh-breeze-voice",
+        "dsh-qwen-studio"
+      ]
+    }
+  },
+  "dependencies": {
+    "@local/dsh-pentest-kit": "link:C:/Users/LV0025/Documents/deepseek-harness/default-workspace/dsh-plugins/pentest-kit",
+    "dsh-breeze-voice": "link:C:/Users/LV0025/.dsh/purge-pkgs/dsh-breeze-voice-src/dsh-breeze-voice-45b1ac48d50ffe286460a0882f4e7f7b3895af77",
+    "dsh-purge-community": "file:C:/Users/LV0025/Documents/deepseek-harness/default-workspace/dsh-plugins/_dist/dsh-purge-community-1.7.26.tgz",
+    "dsh-qwen-studio": "link:C:/Users/LV0025/.dsh/purge-pkgs/DSH-Spicy-src/DSH-Spicy-009a159b2dd6feb8e1e8cdbd36d82d55adb6a56f"
+  }
+}

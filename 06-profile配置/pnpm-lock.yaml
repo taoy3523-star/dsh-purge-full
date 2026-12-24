@@ -1,0 +1,42 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: false
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      dsh-breeze-voice:
+        specifier: link:C:/Users/LV0025/.dsh/purge-pkgs/dsh-breeze-voice-src/dsh-breeze-voice-45b1ac48d50ffe286460a0882f4e7f7b3895af77
+        version: link:../../purge-pkgs/dsh-breeze-voice-src/dsh-breeze-voice-45b1ac48d50ffe286460a0882f4e7f7b3895af77
+      dsh-purge-community:
+        specifier: file:C:/Users/LV0025/Documents/deepseek-harness/default-workspace/dsh-plugins/_dist/dsh-purge-community-1.7.26.tgz
+        version: file:../../../Documents/deepseek-harness/default-workspace/dsh-plugins/_dist/dsh-purge-community-1.7.26.tgz
+      dsh-qwen-studio:
+        specifier: link:C:/Users/LV0025/.dsh/purge-pkgs/DSH-Spicy-src/DSH-Spicy-009a159b2dd6feb8e1e8cdbd36d82d55adb6a56f
+        version: link:../../purge-pkgs/DSH-Spicy-src/DSH-Spicy-009a159b2dd6feb8e1e8cdbd36d82d55adb6a56f
+
+packages:
+
+  dsh-purge-community@file:../../../Documents/deepseek-harness/default-workspace/dsh-plugins/_dist/dsh-purge-community-1.7.26.tgz:
+    resolution: {integrity: sha512-GUA5gpCyMOKVZDSUvbGf1kLFFBXrWBYVfOypPt8YhEnAtbX0pqhCrLQjKWoTJmVG4GfpnMCRWIo4eBaGpNkrIw==, tarball: file:../../../Documents/deepseek-harness/default-workspace/dsh-plugins/_dist/dsh-purge-community-1.7.26.tgz}
+    version: 1.7.26
+    engines: {node: '>=18'}
+    hasBin: true
+    peerDependencies:
+      '@deepseek-ai/cordis': ^4.0.1
+
+  yaml@2.9.1:
+    resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}
+    engines: {node: '>= 14.6'}
+    hasBin: true
+
+snapshots:
+
+  dsh-purge-community@file:../../../Documents/deepseek-harness/default-workspace/dsh-plugins/_dist/dsh-purge-community-1.7.26.tgz:
+    dependencies:
+      yaml: 2.9.1
+
+  yaml@2.9.1: {}
