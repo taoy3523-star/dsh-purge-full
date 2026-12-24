@@ -5,8 +5,36 @@
 - 插件版本：`dsh-purge-community 1.7.26`
 - 打包时间：2026-12-07（Asia/Shanghai）
 - 来源环境：`C:\Users\LV0025\.dsh`，profile = `desktop`
-- 文件数：1825，解包后约 57.6 MB
-- 打包格式：tar.gz（源包 SHA256 `5cf3d450799fad82b7dfb075cfce9d4737edd906825cf8278bea724fa867e240`）
+- 文件数：1831（含本仓库新增文件），解包后约 58 MB
+- 源包 SHA256：`5cf3d450799fad82b7dfb075cfce9d4737edd906825cf8278bea724fa867e240`
+
+---
+
+## 快速开始（一条命令）
+
+```bash
+git clone <本仓库> dsh-purge-full && cd dsh-purge-full
+./install.sh                       # 自动探测 ~/.dsh/profiles/desktop
+# 或指定 profile
+./install.sh ~/.dsh/profiles/desktop
+```
+
+`install.sh` 会做五件事：校验完整性 → 拷安装包与配套插件实体到 profile 的 `purge-pkgs/` → 把 `package.json` 里写死的 Windows 路径改成指向 `purge-pkgs/` 的相对路径（并留 `.bak-purge-install` 备份）→ 拷注入文件与预设 → 提示执行 `pnpm install`。
+
+装完执行最后一步：
+
+```bash
+cd ~/.dsh/profiles/desktop && pnpm install --lockfile-only=false
+# 重启 DSH，插件面板出现 "Purge"（盾牌图标）即成功
+```
+
+| 参数 | 作用 |
+|---|---|
+| `./install.sh <profile路径>` | 手动指定 DSH profile（默认自动探测 `~/.dsh/profiles/desktop`） |
+| `./install.sh --dry-run` | 只打印将要做的操作，不写磁盘 |
+| `./install.sh --no-inject` | 跳过注入文件与预设拷贝 |
+
+**为什么必须跑 install.sh**：源 `06-profile配置/package.json` 的 dependencies 写的是 `C:/Users/LV0025/...` 绝对路径，换机器会直接装不上。install.sh 把它改写成 `file:<profile>/purge-pkgs/...` 和 `link:<profile>/purge-pkgs/...`。
 
 ---
 
@@ -27,6 +55,9 @@
 | `prompts/prompt-inject.md` | 注入版破甲词副本 |
 | `MANIFEST.txt` | 分区汇总、关键文件 SHA256、全量文件列表（207 KB） |
 | `README-打包说明.md` | 原始打包说明 |
+| `install.sh` | 一键安装脚本（校验 + 拷包 + 改路径 + 注入 + 预设） |
+| `.github/workflows/release.yml` | 推 tag 自动出 release（tar.gz + zip） |
+| `docs/VERIFY.md` | 安装后自检清单 |
 
 ## 已包含的插件
 
