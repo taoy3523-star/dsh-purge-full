@@ -13,6 +13,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Verify bundle integrity
         run: |
@@ -22,16 +24,23 @@ jobs:
 
       - name: Build archives
         run: |
-          tar -czf dsh-purge-1.7.26.tar.gz --exclude='.git' .
-          zip -qr dsh-purge-1.7.26.zip . -x '.git/*'
-          ls -la dsh-purge-1.7.26.*
-          sha256sum dsh-purge-1.7.26.tar.gz dsh-purge-1.7.26.zip
+          set -e
+          mkdir -p dist
+          # 用 git archive 直接从提交树导出，避免 tar 扫到正在写的输出文件
+          git archive --format=tar --prefix=dsh-purge-1.7.26/ HEAD -o dist/dsh-purge-1.7.26.tar
+          gzip -9 -c dist/dsh-purge-1.7.26.tar > dist/dsh-purge-1.7.26.tar.gz
+          rm -f dist/dsh-purge-1.7.26.tar
+          # zip 同样从 git archive 出来的树打
+          git archive --format=tar --prefix=dsh-purge-1.7.26/ HEAD | tar -x -C dist
+          (cd dist && zip -qr dsh-purge-1.7.26.zip dsh-purge-1.7.26 && rm -rf dsh-purge-1.7.26)
+          ls -la dist
+          sha256sum dist/dsh-purge-1.7.26.tar.gz dist/dsh-purge-1.7.26.zip
 
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            dsh-purge-1.7.26.tar.gz
-            dsh-purge-1.7.26.zip
+            dist/dsh-purge-1.7.26.tar.gz
+            dist/dsh-purge-1.7.26.zip
           generate_release_notes: true
