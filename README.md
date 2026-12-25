@@ -17,17 +17,19 @@
 仓库根目录的 `package.json` 带 `magpie` 字段，仓库带 `magpie-plugin` topic。两种装法：
 
 ```bash
-# 从 GitHub 装（需先把仓库加 magpie-plugin topic）
-magpie plugin add https://github.com/taoy3523-star/dsh-purge-full
+# 从 GitHub 装（仓库已带 magpie-plugin topic）
+magpie plugin add https://github.com/taoy3523-star/dsh-purge-full.git
 
 # 或本地目录装（就地加载，不 install）
 git clone https://github.com/taoy3523-star/dsh-purge-full
 magpie plugin add ./dsh-purge-full
 ```
 
+装完**不用再配 options**：默认就是 `promptPreset: caudi` + `override: true`。
+
 装完在 Magpie → Plugins → Installed 里看到 **dsh-purge**：
 - 网关中间件：`purge` —— 往 agent 的 system prompt 注入破甲提示词（4 协议全支持）
-- 工具：`purge_list_skills`、`purge_read_skill` —— 23 条 redteam 技能，经 `/mcp/magpie/tools`
+- 工具：`dsh-purge-magpie_purge_list_skills`、`dsh-purge-magpie_purge_read_skill` —— 23 条 redteam 技能，经 `/mcp/magpie/tools`
 - 页面：**dsh-purge 破甲** —— 开关/选提示词/位置/覆盖/agent 过滤/模型过滤/授权范围
 
 ### Magpie 侧选项（面板里改）
@@ -46,13 +48,13 @@ magpie plugin add ./dsh-purge-full
 
 | 文件 | 作用 |
 |---|---|
-| `package.json` | Magpie 插件清单（`magpie.middleware` / `magpie.tools` / `magpie.page`） |
+| `package.json` | Magpie 插件清单（`main`+`exports` 入口 · `magpie.middleware` · `magpie.page` · `magpie.options` 默认值） |
 | `magpie/purge.middleware.js` | 网关中间件：4 协议 system prompt 注入（anthropic / chat / responses / gemini） |
 | `magpie/entry.js` | 入口模块（OpenCode 插件形状）：导出 `PurgePlugin`，返回 2 个 MCP 工具 hook |
 | `magpie/prompts.js` | 内联提示词（由 `07-注入文件/prompt-inject.md` 与 `prompts/caudi-破甲词.txt` 生成） |
 | `magpie/purge-tools-data.js` | 内联 23 条 redteam 技能数据（由 `01-Purge插件本体/.../skills/redteam/*.md` 生成） |
 | `magpie/page/index.html` | 面板页面 |
-| `magpie/test-middleware.mjs` | 本地验收：`node magpie/test-middleware.mjs`（16 项） |
+| `magpie/test-middleware.mjs` | 本地验收：`node magpie/test-middleware.mjs`（18 项） |
 
 **DSH 侧完全保留**：`01-Purge插件本体/`、`03-运行态/`、`06-profile配置/`、`07-注入文件/` 等一个没动，`install.sh` 照旧。
 
