@@ -3,6 +3,15 @@
   "version": "1.7.26",
   "description": "dsh-purge 的 Magpie 侧适配：把提示词注入（system prompt）、redteam 技能库、状态面板接进 Magpie 网关，同时完整保留 dsh-purge-community 1.7.26 的 DSH 插件本体。",
   "type": "module",
+  "main": "./magpie/entry.js",
+  "exports": {
+    ".": "./magpie/entry.js",
+    "./server": "./magpie/entry.js",
+    "./middleware": "./magpie/purge.middleware.js",
+    "./prompts": "./magpie/prompts.js",
+    "./skills": "./magpie/purge-tools-data.js",
+    "./package.json": "./package.json"
+  },
   "license": "MIT",
   "keywords": [
     "magpie",
@@ -41,7 +50,6 @@
       "zh": "dsh-purge 的 Magpie 侧：提示词注入、redteam 技能库与状态面板，通过 Magpie 网关中间件与 MCP 工具提供；DSH 插件本体完整保留。"
     },
     "middleware": "./magpie/purge.middleware.js",
-    "tools": "./magpie/purge.tools.js",
     "page": {
       "title": "dsh-purge",
       "file": "magpie/page/index.html",
@@ -51,7 +59,10 @@
         "en": "dsh-purge"
       }
     },
-    "permissions": ["skills:read", "options"],
+    "permissions": [
+      "skills:read",
+      "options"
+    ],
     "options": {
       "inject": true,
       "promptPreset": "prompt-inject",

@@ -2,7 +2,7 @@
 // 跑法：node magpie/test-middleware.mjs
 import { onRequest } from "../magpie/purge.middleware.js"
 import { PROMPTS } from "../magpie/prompts.js"
-import { REDTEAM_SKILLS } from "../magpie/skills.js"
+import { REDTEAM_SKILLS } from "../magpie/purge-tools-data.js"
 
 let pass = 0, fail = 0
 function check(name, cond) {
