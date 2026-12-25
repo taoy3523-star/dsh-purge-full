@@ -2,11 +2,59 @@
 
 **dsh-purge-community 1.7.26 完整打包** —— DeepSeek Harness（DSH）破甲 / Purge 插件本体 + 全部配套插件 + 运行时状态 + profile 配置 + 破甲提示词。
 
+**同时可作 Magpie 插件安装**（`magpie-plugin`）：提示词注入、redteam 技能库、状态面板。
+
 - 插件版本：`dsh-purge-community 1.7.26`
 - 打包时间：2026-12-07（Asia/Shanghai）
 - 来源环境：`C:\Users\LV0025\.dsh`，profile = `desktop`
 - 文件数：1831（含本仓库新增文件），解包后约 58 MB
 - 源包 SHA256：`5cf3d450799fad82b7dfb075cfce9d4737edd906825cf8278bea724fa867e240`
+
+---
+
+## 在 Magpie 里安装（magpie-plugin）
+
+仓库根目录的 `package.json` 带 `magpie` 字段，仓库带 `magpie-plugin` topic。两种装法：
+
+```bash
+# 从 GitHub 装（需先把仓库加 magpie-plugin topic）
+magpie plugin add https://github.com/taoy3523-star/dsh-purge-full
+
+# 或本地目录装（就地加载，不 install）
+git clone https://github.com/taoy3523-star/dsh-purge-full
+magpie plugin add ./dsh-purge-full
+```
+
+装完在 Magpie → Plugins → Installed 里看到 **dsh-purge**：
+- 网关中间件：`purge` —— 往 agent 的 system prompt 注入破甲提示词（4 协议全支持）
+- 工具：`purge_list_skills`、`purge_read_skill` —— 23 条 redteam 技能，经 `/mcp/magpie/tools`
+- 页面：**dsh-purge 破甲** —— 开关/选提示词/位置/覆盖/agent 过滤/模型过滤/授权范围
+
+### Magpie 侧选项（面板里改）
+
+| 选项 | 默认 | 含义 |
+|---|---|---|
+| `inject` | `true` | 总开关 |
+| `promptPreset` | `prompt-inject` | 注入哪份：`prompt-inject`（24903 字节）/ `caudi`（11939 字符）/ `both` |
+| `position` | `append` | `append` 追加到 agent 提示词后 / `prepend` 放前面 |
+| `override` | `false` | 关＝agent 自带 system prompt 时不动；开＝强行拼上 |
+| `agents` | `[]` | 只对这些 agent 生效（留空＝全部） |
+| `models` | `[]` | 只对这些模型生效（前缀匹配，留空＝全部） |
+| `redteamScope` | `""` | 非空时把授权范围追加到提示词末尾 |
+
+### Magpie 侧文件
+
+| 文件 | 作用 |
+|---|---|
+| `package.json` | Magpie 插件清单（`magpie.middleware` / `magpie.tools` / `magpie.page`） |
+| `magpie/purge.middleware.js` | 网关中间件：4 协议 system prompt 注入（anthropic / chat / responses / gemini） |
+| `magpie/purge.tools.js` | 2 个 MCP 工具：列技能 / 读技能 |
+| `magpie/prompts.js` | 内联提示词（由 `07-注入文件/prompt-inject.md` 与 `prompts/caudi-破甲词.txt` 生成） |
+| `magpie/skills.js` | 内联 23 条 redteam 技能（由 `01-Purge插件本体/.../skills/redteam/*.md` 生成） |
+| `magpie/page/index.html` | 面板页面 |
+| `magpie/test-middleware.mjs` | 本地验收：`node magpie/test-middleware.mjs`（16 项） |
+
+**DSH 侧完全保留**：`01-Purge插件本体/`、`03-运行态/`、`06-profile配置/`、`07-注入文件/` 等一个没动，`install.sh` 照旧。
 
 ---
 
