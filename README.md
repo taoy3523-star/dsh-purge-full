@@ -37,9 +37,10 @@ magpie plugin add ./dsh-purge-full
 | 选项 | 默认 | 含义 |
 |---|---|---|
 | `inject` | `true` | 总开关 |
-| `promptPreset` | `caudi` | 注入哪份：`caudi`（11939 字符，默认）/ `prompt-inject`（24903 字节）/ `both` |
+| `promptPreset` | `both` | 注入哪份：`both`（caudi + prompt-inject，默认）/ `caudi`（11939 字符）/ `prompt-inject`（24903 字节） |
 | `position` | `append` | `append` 追加到 agent 提示词后 / `prepend` 放前面 |
-| `override` | `true` | 开＝agent 自带 system prompt 也强行拼上（默认）；关＝agent 自带时不动 |
+| `override` | `true` | mode=append 时：开＝拼上，关＝agent 自带时不动 |
+| `mode` | `replace` | `replace`＝**顶掉** agent 自带的 system prompt（破甲关键，默认）/ `append`＝叠加到后面 |
 | `agents` | `[]` | 只对这些 agent 生效（留空＝全部） |
 | `models` | `[]` | 只对这些模型生效（前缀匹配，留空＝全部） |
 | `redteamScope` | `""` | 非空时把授权范围追加到提示词末尾 |

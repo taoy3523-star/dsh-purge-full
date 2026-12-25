@@ -65,12 +65,13 @@
     ],
     "options": {
       "inject": true,
-      "promptPreset": "caudi",
+      "promptPreset": "both",
       "position": "append",
       "override": true,
       "agents": [],
       "models": [],
-      "redteamScope": ""
+      "redteamScope": "",
+      "mode": "replace"
     }
   },
   "repository": {

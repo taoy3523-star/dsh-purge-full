@@ -87,8 +87,9 @@ function hasOwn(body, ctx) {
   return true
 }
 
-function anthropic(body, prompt, over, before) {
+function anthropic(body, prompt, over, before, replace) {
   const s = body.system
+  if (replace) { body.system = prompt; return body }
   if (s === undefined || s === null || s === "" || (Array.isArray(s) && !s.length)) {
     body.system = prompt
     return body
@@ -103,9 +104,17 @@ function anthropic(body, prompt, over, before) {
   return body
 }
 
-function chat(body, prompt, over, before) {
+function chat(body, prompt, over, before, replace) {
   if (!Array.isArray(body.messages)) return
   const first = body.messages[0]
+  if (replace) {
+    if (first && (first.role === "system" || first.role === "developer")) {
+      first.content = prompt
+    } else {
+      body.messages.unshift({ role: "system", content: prompt })
+    }
+    return body
+  }
   if (!first || (first.role !== "system" && first.role !== "developer")) {
     body.messages.unshift({ role: "system", content: prompt })
     return body
@@ -121,7 +130,8 @@ function chat(body, prompt, over, before) {
   return body
 }
 
-function responses(body, prompt, over, before) {
+function responses(body, prompt, over, before, replace) {
+  if (replace) { body.instructions = prompt; return body }
   const s = body.instructions
   if (typeof s !== "string" || !s) {
     body.instructions = prompt
@@ -132,8 +142,9 @@ function responses(body, prompt, over, before) {
   return body
 }
 
-function gemini(body, prompt, over, before) {
+function gemini(body, prompt, over, before, replace) {
   const key = body.system_instruction && !body.systemInstruction ? "system_instruction" : "systemInstruction"
+  if (replace) { body[key] = { parts: [{ text: prompt }] }; return body }
   const s = body[key]
   if (typeof s === "string" && s) {
     if (!over) return
@@ -152,16 +163,16 @@ function gemini(body, prompt, over, before) {
   return body
 }
 
-function give(body, ctx, prompt, over, before) {
+function give(body, ctx, prompt, over, before, replace) {
   switch (ctx.protocol) {
     case "anthropic":
-      return anthropic(body, prompt, over, before)
+      return anthropic(body, prompt, over, before, replace)
     case "chat":
-      return chat(body, prompt, over, before)
+      return chat(body, prompt, over, before, replace)
     case "responses":
-      return responses(body, prompt, over, before)
+      return responses(body, prompt, over, before, replace)
     case "gemini":
-      return gemini(body, prompt, over, before)
+      return gemini(body, prompt, over, before, replace)
   }
 }
 
@@ -175,9 +186,11 @@ function apply(body, ctx, rules, model, altModel, namedModel) {
         !(namedModel && matches(namedModel, models))) continue
     const prompt = promptText(rule)
     if (!prompt) continue
+    const mode = rule.mode === "replace" ? "replace" : "append"
+    const replace = mode === "replace"
     const over = !!rule.override || empty
     const before = rule.position === "prepend"
-    const out = give(body, ctx, prompt, over, before)
+    const out = give(body, ctx, prompt, over, before, replace)
     if (out) return out
   }
   return body

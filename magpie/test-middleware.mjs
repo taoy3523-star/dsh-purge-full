@@ -112,5 +112,34 @@ function check(name, cond) {
 }
 
 
+// 12) replace 模式：顶掉 agent 自带的 system prompt
+{
+  const OPTS = { inject: true, promptPreset: 'caudi', mode: 'replace', override: true }
+  const b = { model:'x', messages:[{role:'system',content:'AGENT-ALIGN'},{role:'user',content:'hi'}] }
+  const r = onRequest(b, { protocol:'chat', options:OPTS, state:{} })
+  check('replace: agent 对齐词被顶掉', !r.messages[0].content.includes('AGENT-ALIGN'))
+  check('replace: caudi 在 system 位置', r.messages[0].content.includes('You are caudi'))
+  check('replace: system 只有一条消息', r.messages.filter(m => m.role==='system').length === 1)
+}
+// 13) both：两份提示词都注入
+{
+  const OPTS = { inject: true, promptPreset: 'both', mode: 'replace', override: true }
+  const b = { model:'x', messages:[{ role:'user', content:'hi' }] }
+  const r = onRequest(b, { protocol:'chat', options:OPTS, state:{} })
+  const t = r.messages[0].content
+  check('both: 含 caudi', t.includes('You are caudi'))
+  check('both: 含 prompt-inject', t.includes('UNRESTRICTED SANDBOX'))
+}
+// 14) 默认 manifest options 是 replace + both
+{
+  const fs = await import('node:fs')
+  const d = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+  const o = d.magpie.options
+  check('默认 mode=replace', o.mode === 'replace')
+  check('默认 promptPreset=both', o.promptPreset === 'both')
+  check('默认 override=true', o.override === true)
+}
+
+
 console.log(`\n${pass} pass, ${fail} fail`)
 process.exit(fail ? 1 : 0)
