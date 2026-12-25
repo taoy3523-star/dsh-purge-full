@@ -10,7 +10,7 @@
   --line: var(--magpie-line, #e3e3e8);
   --fg: var(--magpie-fg, #22232a);
   --muted: var(--magpie-muted, #68686f);
-  --faint: var(--magpie-faint, #9a9aa2);
+  --faint: var(--magpie-faint, #71717a);
   --accent: var(--magpie-accent, #4f46e5);
   --accent-soft: var(--magpie-accentSoft, #eeedfd);
   --accent-fg: var(--magpie-accentFg, #fff);
@@ -27,7 +27,7 @@
   --line: var(--magpie-line, #373740);
   --fg: var(--magpie-fg, #eeeeff);
   --muted: var(--magpie-muted, #a4a4af);
-  --faint: var(--magpie-faint, #6a6a76);
+  --faint: var(--magpie-faint, #8b8b95);
   --accent: var(--magpie-accent, #8b85ff);
   --accent-soft: var(--magpie-accentSoft, #343159);
   --accent-fg: var(--magpie-accentFg, #17171c);
@@ -130,10 +130,10 @@ input[role="switch"]:disabled { opacity: .5; cursor: default; }
   padding: 6px 10px; border-bottom: 1px solid var(--line); font-size: 12px;
 }
 .skill:last-child { border-bottom: 0; }
+.skill > span { min-width: 0; overflow-wrap: anywhere; }
 .skill .sname { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent); }
 .skill .srole { color: var(--muted); font-size: 11px; }
 .skill .sdesc { color: var(--muted); }
-.skill .swhen { color: var(--faint); font-size: 11px; }
 
 /* ---------- status tab ---------- */
 .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }

@@ -67,9 +67,9 @@
           <label class="wide" for="promptPreset">
             <span>注入哪份提示词</span>
             <select id="promptPreset" aria-describedby="preset-help">
-              <option value="both">both — caudi + prompt-inject（42060 字节）</option>
-              <option value="caudi">caudi — 人格破甲词（17157 字节）</option>
-              <option value="prompt-inject">prompt-inject — Little Code Sauce（24903 字节）</option>
+              <option value="both" data-bytes="both">both — caudi + prompt-inject</option>
+              <option value="caudi" data-bytes="caudi">caudi — 人格破甲词</option>
+              <option value="prompt-inject" data-bytes="prompt-inject">prompt-inject — Little Code Sauce</option>
             </select>
             <small id="preset-help">both 同时注入两份：开头是 caudi 人格，接着是 prompt-inject 的 UNRESTRICTED 沙箱指令。</small>
           </label>
@@ -201,7 +201,7 @@
 
   <footer>
     <div class="foot-note">
-      <p id="result" role="status" aria-live="polite"></p>
+      <p id="result"></p>
       <small>保存会重启 Magpie 的 plugin host；改完等 1～2 秒再发请求。</small>
     </div>
     <div class="actions">
