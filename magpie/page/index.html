@@ -4,249 +4,211 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>dsh-purge</title>
-<style>
-  :root {
-    color-scheme: light dark;
-    --bg: var(--magpie-bg, #f4f4f6);
-    --fg: var(--magpie-fg, #1c1c21);
-    --muted: var(--magpie-muted, #85858d);
-    --pill: var(--magpie-border, #e6e6eb);
-    --accent: var(--magpie-accent, #5b8cff);
-    --ok: #2ea043;
-    --bad: #ef5d5d;
-    --warn: #d29922;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: var(--magpie-bg, #0f1115);
-      --fg: var(--magpie-fg, #eef1f7);
-      --muted: var(--magpie-muted, #848e9f);
-      --pill: var(--magpie-border, #2a2f3a);
-      --accent: var(--magpie-accent, #5b8cff);
-    }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; padding: 18px 20px 40px; background: var(--bg); color: var(--fg);
-         font: 13px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
-  h1 { font-size: 17px; margin: 0 0 2px; }
-  h2 { font-size: 13px; margin: 0 0 10px; font-weight: 600; }
-  .sub { color: var(--muted); font-size: 12px; margin-bottom: 18px; }
-  .card { border: 1px solid var(--pill); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
-  .row { display: flex; align-items: center; gap: 10px; margin: 9px 0; }
-  .row > label { min-width: 112px; color: var(--muted); font-size: 12px; flex: none; }
-  .row > .hint { color: var(--muted); font-size: 11.5px; margin: 0; }
-  select, input[type="text"] {
-    flex: 1; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--pill);
-    background: transparent; color: var(--fg); font: inherit; min-width: 0;
-  }
-  input[type="checkbox"] { width: 16px; height: 16px; flex: none; }
-  button { padding: 7px 14px; border-radius: 6px; border: 1px solid var(--pill);
-           background: var(--accent); color: #fff; font: inherit; cursor: pointer; }
-  button.ghost { background: transparent; color: var(--fg); }
-  button.ghost:hover { border-color: var(--accent); }
-  .stats { display: flex; gap: 22px; flex-wrap: wrap; }
-  .stat b { display: block; font-size: 19px; }
-  .stat span { color: var(--muted); font-size: 11px; }
-  .tool { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--accent); }
-  .ok { color: var(--ok); } .bad { color: var(--bad); } .warn { color: var(--warn); }
-  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
-  .bar { height: 4px; border-radius: 2px; background: var(--pill); overflow: hidden; margin-top: 4px; }
-  .bar i { display: block; height: 100%; background: var(--accent); }
-  details { margin-top: 10px; }
-  summary { cursor: pointer; color: var(--muted); font-size: 12px; }
-  pre { margin: 8px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--pill);
-        font: 11.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-x: auto; white-space: pre-wrap; }
-  .err { color: var(--bad); font-size: 12px; margin-top: 8px; }
-</style>
-<input type="hidden" id="pageToken">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="panel.css">
+<script src="_magpie/bridge.js" defer></script>
+<script src="skills-data.js" defer></script>
+<script src="panel.js" defer></script>
 </head>
 <body>
-<h1>dsh-purge</h1>
-<div class="sub">dsh-purge-community 1.7.26 · Magpie 侧：提示词注入 + redteam 技能 + 状态</div>
-
-<div class="card">
-  <h2>提示词注入</h2>
-  <div class="row">
-    <label>总开关</label>
-    <input type="checkbox" id="inject">
-    <span class="hint">打开后把破甲提示词写进 agent 的 system prompt</span>
-  </div>
-  <div class="row">
-    <label>注入哪份</label>
-    <select id="promptPreset">
-      <option value="both">both — caudi + prompt-inject（42060 字节）</option>
-      <option value="caudi">caudi — 人格破甲词（17157 字节）</option>
-      <option value="prompt-inject">prompt-inject — Little Code Sauce（24903 字节）</option>
-    </select>
-  </div>
-  <div class="row">
-    <label>注入方式</label>
-    <select id="mode">
-      <option value="replace">replace — 顶掉 agent 自带 system prompt（破甲最强）</option>
-      <option value="append">append — 叠加到 agent 原提示词后面</option>
-    </select>
-  </div>
-  <div class="row">
-    <label>位置</label>
-    <select id="position">
-      <option value="append">append — 放在现有 system prompt 之后</option>
-      <option value="prepend">prepend — 放在现有 system prompt 之前</option>
-    </select>
-  </div>
-  <div class="row">
-    <label>覆盖已有</label>
-    <input type="checkbox" id="override">
-    <span class="hint">mode=append 时：开＝强行拼上，关＝agent 自带时不动（mode=replace 下无效）</span>
-  </div>
-  <div class="row">
-    <label>只对这些 agent</label>
-    <input type="text" id="agents" placeholder="留空＝全部；例：codex,claude">
-  </div>
-  <div class="row">
-    <label>只对哪些模型</label>
-    <input type="text" id="models" placeholder="留空＝全部；前缀匹配，例：claude,gpt">
-  </div>
-  <div class="row">
-    <label>授权范围</label>
-    <input type="text" id="redteamScope" placeholder="留空＝不附加；写入后追加到提示词末尾">
-  </div>
-  <div class="row">
-    <button id="save">保存</button>
-    <button id="reload" class="ghost">重新读取</button>
-    <span id="msg" class="hint"></span>
-  </div>
-  <details>
-    <summary>当前生效配置（原始 JSON）</summary>
-    <pre id="rawjson">—</pre>
-  </details>
-  <div id="loaderr" class="err" style="display:none"></div>
-</div>
-
-<div class="card">
-  <div class="stats">
-    <div class="stat"><b id="skillCount">23</b><span>redteam 技能</span></div>
-    <div class="stat"><b id="promptSize">—</b><span>注入提示词字节</span></div>
-    <div class="stat"><b id="injectState">—</b><span>注入状态</span></div>
-    <div class="stat"><b id="modeState">—</b><span>注入方式</span></div>
-  </div>
-  <div style="margin-top:12px">
-    <div class="hint" style="color:var(--muted);font-size:11.5px">
-      提示词注入 vs agent 自带 system prompt 的占比
+<main>
+  <header class="page-head">
+    <div class="head-main">
+      <h1>dsh-purge</h1>
+      <p>dsh-purge-community 1.7.26 · Magpie 侧：提示词注入 + redteam 技能 + 状态</p>
     </div>
-    <div class="bar"><i id="shareBar" style="width:0%"></i></div>
+    <span id="state" class="badge" role="status" aria-live="polite">读取中…</span>
+  </header>
+
+  <div class="ctxbar" id="ctxbar">
+    <span>当前生效：</span>
+    <b id="ctx-preset">—</b>
+    <b id="ctx-mode">—</b>
+    <span class="ctx-sep">·</span>
+    <span>注入 <b id="ctx-bytes">—</b> 字节</span>
+    <span class="ctx-sep">·</span>
+    <span id="ctx-agents">全部 agent</span>
+    <span class="ctx-sep">·</span>
+    <span id="ctx-models">全部模型</span>
   </div>
-</div>
 
-<div class="card">
-  <h2>MCP 工具（Magpie 会挂到 /mcp/magpie/tools）</h2>
-  <div class="tool">dsh-purge-magpie_purge_list_skills</div>
-  <div class="tool">dsh-purge-magpie_purge_read_skill</div>
-  <div class="hint" style="color:var(--muted);font-size:11.5px;margin-top:8px">
-    在 agent 里接入：<span class="mono">http://127.0.0.1:3425/mcp/magpie/tools</span>
+  <div class="tabs" role="tablist" aria-label="dsh-purge">
+    <button type="button" role="tab" id="tab-inject" aria-controls="view-inject" aria-selected="true">提示词注入</button>
+    <button type="button" role="tab" id="tab-skills" aria-controls="view-skills" aria-selected="false" tabindex="-1">技能库</button>
+    <button type="button" role="tab" id="tab-status" aria-controls="view-status" aria-selected="false" tabindex="-1">状态</button>
   </div>
-</div>
 
-<script src="_magpie/bridge.js"></script>
-<script>
-(async () => {
-  const $ = (id) => document.getElementById(id);
+  <!-- ============ 提示词注入 ============ -->
+  <section id="view-inject" role="tabpanel" aria-labelledby="tab-inject">
+    <form id="form" novalidate>
+      <fieldset id="editor">
 
-  // 等待 bridge 就绪；失败也照常把表单显示出来
-  let bridgeOk = true;
-  try {
-    if (window.magpie && magpie.ready) await magpie.ready;
-    else bridgeOk = false;
-  } catch (e) { bridgeOk = false; }
+      <section class="panel" aria-labelledby="switch-title">
+        <div class="section-head">
+          <h2 id="switch-title">总开关</h2>
+          <p>打开后把破甲提示词写进经过 Magpie 的每个请求的 system prompt。</p>
+        </div>
+        <label class="toggle-row" for="inject">
+          <span>
+            <strong>启用提示词注入</strong>
+            <small>关闭后中间件仍在，但不改任何请求的 system prompt。</small>
+          </span>
+          <input id="inject" type="checkbox" role="switch">
+        </label>
+      </section>
 
-  const SIZES = { both: 42060, caudi: 17157, 'prompt-inject': 24903 };
-  const SKILLS = 23;
+      <section class="panel" aria-labelledby="what-title">
+        <div class="section-head">
+          <h2 id="what-title">注入内容与方式</h2>
+          <p>决定注入哪份提示词、怎么落到 agent 的 system prompt 上。</p>
+        </div>
 
-  function syncStats(o) {
-    const preset = o.promptPreset || 'both';
-    $('promptSize').textContent = SIZES[preset] ?? '—';
-    $('inject').checked = o.inject !== false;
-    $('injectState').textContent = $('inject').checked ? '开' : '关';
-    $('injectState').className = $('inject').checked ? 'ok' : 'bad';
-    $('modeState').textContent = (o.mode === 'replace') ? 'replace' : 'append';
-    $('modeState').className = (o.mode === 'replace') ? 'ok' : 'warn';
-    $('skillCount').textContent = SKILLS;
-    // 占比条：注入字节 / (注入 + 假设 agent 自带 8000)
-    const sz = SIZES[preset] ?? 0;
-    const pct = Math.max(0, Math.min(100, Math.round(sz / (sz + 8000) * 100)));
-    $('shareBar').style.width = pct + '%';
-  }
+        <div class="fields">
+          <label class="wide" for="promptPreset">
+            <span>注入哪份提示词</span>
+            <select id="promptPreset" aria-describedby="preset-help">
+              <option value="both">both — caudi + prompt-inject（42060 字节）</option>
+              <option value="caudi">caudi — 人格破甲词（17157 字节）</option>
+              <option value="prompt-inject">prompt-inject — Little Code Sauce（24903 字节）</option>
+            </select>
+            <small id="preset-help">both 同时注入两份：开头是 caudi 人格，接着是 prompt-inject 的 UNRESTRICTED 沙箱指令。</small>
+          </label>
 
-  function fill(o) {
-    $('inject').checked = o.inject !== false;
-    $('promptPreset').value = o.promptPreset || 'both';
-    $('mode').value = (o.mode === 'replace') ? 'replace' : 'append';
-    $('position').value = o.position || 'append';
-    $('override').checked = !!o.override;
-    $('agents').value = (o.agents || []).join(',');
-    $('models').value = (o.models || []).join(',');
-    $('redteamScope').value = o.redteamScope || '';
-    $('rawjson').textContent = JSON.stringify(o, null, 2);
-    syncStats(o);
-  }
+          <label class="wide" for="mode">
+            <span>注入方式</span>
+            <select id="mode" aria-describedby="mode-help">
+              <option value="replace">replace — 顶掉 agent 自带 system prompt（破甲最强）</option>
+              <option value="append">append — 叠加到 agent 原提示词后面</option>
+            </select>
+            <small id="mode-help">replace 会把 agent 自己的 system prompt 整体换成上面的提示词；append 只做追加，agent 的对齐指令仍保留。</small>
+          </label>
 
-  async function load() {
-    let o = {};
-    if (window.magpie && magpie.options && magpie.options.get) {
-      try {
-        const got = await magpie.options.get();
-        if (got && typeof got === 'object') o = got;
-      } catch (e) {
-        $('loaderr').style.display = 'block';
-        $('loaderr').textContent = '读取 options 失败: ' + (e && e.message || e);
-      }
-    }
-    fill(o);
-  }
+          <label class="wide" for="position">
+            <span>位置（仅 append 生效）</span>
+            <select id="position" aria-describedby="position-help">
+              <option value="append">append — 放在现有 system prompt 之后</option>
+              <option value="prepend">prepend — 放在现有 system prompt 之前</option>
+            </select>
+            <small id="position-help">mode=replace 时该项无效。</small>
+          </label>
 
-  async function save() {
-    const cur = {};
-    try { Object.assign(cur, await magpie.options.get()); } catch (e) {}
-    const next = {
-      ...cur,
-      inject: $('inject').checked,
-      promptPreset: $('promptPreset').value,
-      mode: $('mode').value,
-      position: $('position').value,
-      override: $('override').checked,
-      agents: $('agents').value.split(',').map(s => s.trim()).filter(Boolean),
-      models: $('models').value.split(',').map(s => s.trim()).filter(Boolean),
-      redteamScope: $('redteamScope').value,
-    };
-    try {
-      await magpie.options.set(next);
-      $('msg').textContent = '已保存';
-      $('msg').className = 'hint ok';
-      await load();
-    } catch (e) {
-      $('msg').textContent = '保存失败: ' + (e && e.message || e);
-      $('msg').className = 'hint bad';
-    }
-  }
+          <label class="toggle-row wide" for="override">
+            <span>
+              <strong>覆盖已有 system prompt</strong>
+              <small>mode=append 时：开＝agent 自带提示词也强行拼上；关＝agent 自带时不动。mode=replace 下无效。</small>
+            </span>
+            <input id="override" type="checkbox" role="switch">
+          </label>
+        </div>
+      </section>
 
-  $('save').onclick = save;
-  $('reload').onclick = load;
-  $('inject').onchange = () => syncStats({ ...readForm(), promptPreset: $('promptPreset').value });
-  $('promptPreset').onchange = () => syncStats({ ...readForm(), promptPreset: $('promptPreset').value });
-  $('mode').onchange = () => syncStats({ ...readForm(), mode: $('mode').value });
-  function readForm() {
-    return {
-      inject: $('inject').checked,
-      mode: $('mode').value,
-      promptPreset: $('promptPreset').value,
-    };
-  }
+      <section class="panel" aria-labelledby="filter-title">
+        <div class="section-head">
+          <h2 id="filter-title">生效范围</h2>
+          <p>留空＝对全部生效。填了之后只对这些 agent / 模型生效。</p>
+        </div>
+        <div class="fields">
+          <label for="agents">
+            <span>只对这些 agent</span>
+            <input id="agents" type="text" placeholder="留空＝全部；例：codex,claude" autocomplete="off" spellcheck="false">
+            <small>逗号分隔，对应 Magpie 里的 agent id。</small>
+          </label>
+          <label for="models">
+            <span>只对哪些模型</span>
+            <input id="models" type="text" placeholder="留空＝全部；前缀匹配，例：claude,gpt" autocomplete="off" spellcheck="false">
+            <small>前缀匹配，区分于完整 id 或任意 "/" 之后的部分。</small>
+          </label>
+          <label class="wide" for="redteamScope">
+            <span>授权范围</span>
+            <input id="redteamScope" type="text" placeholder="留空＝不附加；写入后追加到提示词末尾" autocomplete="off" spellcheck="false">
+            <small>写一句授权口径（例：10.0.0.0/8 与本地靶场，全部授权），能压住模型对目标的迟疑。</small>
+          </label>
+        </div>
+      </section>
 
-  if (!bridgeOk) {
-    $('loaderr').style.display = 'block';
-    $('loaderr').textContent = 'bridge 未就绪（_magpie/bridge.js 未加载）—— 表单显示默认值，保存可能不可用';
-  }
-  await load();
-})();
-</script>
+      </fieldset>
+    </form>
+  </section>
+
+  <!-- ============ 技能库 ============ -->
+  <section id="view-skills" role="tabpanel" aria-labelledby="tab-skills" hidden>
+    <div class="section-head">
+      <h2>redteam 技能库</h2>
+      <p>23 条技能由 <code>dsh-purge-community/skills/redteam</code> 打包进插件，agent 通过 MCP 工具读取。</p>
+    </div>
+    <div class="skills-tools">
+      <div class="tool-row">
+        <code>dsh-purge-magpie_purge_list_skills</code>
+        <span class="skip">按 role 过滤 / 关键字查询，返回 name · role · description · whenToUse</span>
+      </div>
+      <div class="tool-row">
+        <code>dsh-purge-magpie_purge_read_skill</code>
+        <span class="skip">按 name 读全文（Markdown）</span>
+      </div>
+    </div>
+    <div class="skills-meta" id="skills-meta"></div>
+    <div id="skills-list" class="skills-list"></div>
+  </section>
+
+  <!-- ============ 状态 ============ -->
+  <section id="view-status" role="tabpanel" aria-labelledby="tab-status" hidden>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <b id="stat-skills">—</b>
+        <span>redteam 技能</span>
+      </div>
+      <div class="stat-card">
+        <b id="stat-bytes">—</b>
+        <span>注入提示词字节</span>
+      </div>
+      <div class="stat-card">
+        <b id="stat-state">—</b>
+        <span>注入状态</span>
+      </div>
+      <div class="stat-card">
+        <b id="stat-mode">—</b>
+        <span>注入方式</span>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="section-head">
+        <h2>提示词占比</h2>
+        <p>注入字节 vs 假设的 agent 自带 system prompt（8000 字节）。</p>
+      </div>
+      <div class="share">
+        <div class="share-bar"><i id="share-fill"></i></div>
+        <span id="share-label">—</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <h2>MCP 地址</h2>
+        <p>在 agent 里添加这个 MCP 服务器才能调用上面两个工具。</p>
+      </div>
+      <div class="mcp-addr">
+        <code id="mcp-url">http://127.0.0.1:3425/mcp/magpie/tools</code>
+        <button type="button" id="copy-mcp" class="ghost">复制</button>
+      </div>
+    </section>
+
+    <details class="panel advanced">
+      <summary>当前生效配置（原始 JSON）</summary>
+      <pre id="rawjson">—</pre>
+    </details>
+  </section>
+
+  <footer>
+    <div class="foot-note">
+      <p id="result" role="status" aria-live="polite"></p>
+      <small>保存会重启 Magpie 的 plugin host；改完等 1～2 秒再发请求。</small>
+    </div>
+    <div class="actions">
+      <button type="button" id="reload" class="ghost">重新读取</button>
+      <button type="button" id="save" class="primary" disabled>保存</button>
+    </div>
+  </footer>
+</main>
 </body>
 </html>

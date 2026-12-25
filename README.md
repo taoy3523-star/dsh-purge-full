@@ -54,7 +54,7 @@ magpie plugin add ./dsh-purge-full
 | `magpie/entry.js` | 入口模块（OpenCode 插件形状）：导出 `PurgePlugin`，返回 2 个 MCP 工具 hook |
 | `magpie/prompts.js` | 内联提示词（由 `07-注入文件/prompt-inject.md` 与 `prompts/caudi-破甲词.txt` 生成） |
 | `magpie/purge-tools-data.js` | 内联 23 条 redteam 技能数据（由 `01-Purge插件本体/.../skills/redteam/*.md` 生成） |
-| `magpie/page/index.html` | 面板页面 |
+| `magpie/page/index.html` · `panel.css` · `panel.js` · `skills-data.js` | 面板页（tab 布局：提示词注入 / 技能库 / 状态；跟 Magpie 主题；保存后回读确认） |
 | `magpie/test-middleware.mjs` | 本地验收：`node magpie/test-middleware.mjs`（18 项） |
 
 **DSH 侧完全保留**：`01-Purge插件本体/`、`03-运行态/`、`06-profile配置/`、`07-注入文件/` 等一个没动，`install.sh` 照旧。
