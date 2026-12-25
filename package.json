@@ -33,14 +33,12 @@
     "LICENSE",
     "01-Purge插件本体",
     "02-Purge安装包",
-    "03-Purge运行态",
     "04-配套插件包",
     "05-已装配套插件实体",
     "06-profile配置",
     "07-注入文件",
     "install.sh",
-    "MANIFEST.txt",
-    "README-打包说明.md"
+    "MANIFEST.txt"
   ],
   "magpie": {
     "name": "dsh-purge",

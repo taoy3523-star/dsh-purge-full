@@ -5,7 +5,7 @@
 ## 1. 仓库完整性
 
 ```bash
-find . -type f -not -path './.git/*' | wc -l       # 应为 1832 左右
+find . -type f -not -path './.git/*' | wc -l       # 应为 842 左右
 sha256sum "02-Purge安装包/dsh-purge-community-1.7.26.tgz"
 # 期望 a72948e4bec4a8428cc64112bbb82e25c7a6007be06f172d55153284ae9f017d
 python3 -c "import json;print(json.load(open('01-Purge插件本体/dsh-purge-community/package.json'))['version'])"
@@ -45,7 +45,6 @@ ls ~/.dsh/profiles/desktop/purge-pkgs/
 #   dsh-purge-community-1.7.26.tgz
 #   dsh-qwen-studio/
 ```
-
 ## 4. 注入文件与预设到位
 
 ```bash
@@ -74,7 +73,7 @@ import json;print(json.load(open('$HOME/.dsh/profiles/desktop/package.json'))['d
 | `pnpm install` 报找不到包 | dependencies 路径没改 | 重跑 `./install.sh <profile>` |
 | 插件面板没有 Purge | bundle 列表缺项 | 检查第 5 步；缺就手工加进 `dsh.profile.bundles` |
 | 宿主补丁报冲突 | 目标机 DSH 版本不同 | 删除 `~/.dsh/dsh-purge/applied.json` 让插件重新自检 |
-| 想回滚 | — | 按 `03-Purge运行态/dsh-purge-community/backups/` 里的相对路径覆盖回 DSH 安装目录 |
+| 想回滚 | — | `install.sh` 改写前留有 `package.json.bak-purge-install`，直接覆盖回去 |
 
 ## 8. 备份回退
 

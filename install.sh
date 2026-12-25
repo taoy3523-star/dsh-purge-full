@@ -36,7 +36,7 @@ die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 say "== 1/5 校验仓库完整性 =="
 COUNT=$(find "$REPO_DIR" -type f -not -path '*/.git/*' | wc -l | tr -d ' ')
 say "  文件数: $COUNT"
-[ "$COUNT" -gt 1800 ] || die "文件数异常（应为 ~1830），包体可能不完整"
+[ "$COUNT" -gt 800 ] || die "文件数异常（应为 ~843），包体可能不完整"
 
 TGZ="$REPO_DIR/02-Purge安装包/dsh-purge-community-1.7.26.tgz"
 [ -f "$TGZ" ] || die "缺少 $TGZ"
@@ -70,7 +70,6 @@ if [ "$DRY" = 0 ]; then
   mkdir -p "$PKGS"
   cp -f "$TGZ" "$PKGS/" 2>/dev/null || true
   cp -f "$REPO_DIR/04-配套插件包/"*.zip "$PKGS/" 2>/dev/null || true
-  cp -f "$REPO_DIR/04-配套插件包/dsh-purge-community-1.7.26.tgz" "$PKGS/" 2>/dev/null || true
   # 已装配套插件实体（dependencies 里 link: 指向它们）
   for e in dsh-breeze-voice dsh-qwen-studio dsh-pentest-kit; do
     [ -d "$REPO_DIR/05-已装配套插件实体/$e" ] && cp -rf "$REPO_DIR/05-已装配套插件实体/$e" "$PKGS/" 2>/dev/null || true
