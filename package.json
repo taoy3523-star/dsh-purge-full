@@ -65,9 +65,9 @@
     ],
     "options": {
       "inject": true,
-      "promptPreset": "prompt-inject",
+      "promptPreset": "caudi",
       "position": "append",
-      "override": false,
+      "override": true,
       "agents": [],
       "models": [],
       "redteamScope": ""
