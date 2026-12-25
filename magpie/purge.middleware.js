@@ -24,8 +24,6 @@
 // 但把文本内联进 .js 更稳：不依赖 cwd，也不受 moejs 沙箱的文件访问限制）。
 import { PROMPTS } from "./prompts.js"
 
-export const events = ["message_start"]
-
 /** @param {any} o */
 function rulesOf(o) {
   if (Array.isArray(o?.rules)) return o.rules.filter((r) => r && typeof r === "object")
@@ -167,12 +165,14 @@ function give(body, ctx, prompt, over, before) {
   }
 }
 
-function apply(body, ctx, rules, model) {
+function apply(body, ctx, rules, model, altModel, namedModel) {
   const empty = !hasOwn(body, ctx)
   for (const rule of rules) {
     if (!wanted(rule, ctx)) continue
     const models = modelsOf(rule)
-    if (models && !matches(model, models)) continue
+    if (models && !matches(model, models) &&
+        !(altModel && matches(altModel, models)) &&
+        !(namedModel && matches(namedModel, models))) continue
     const prompt = promptText(rule)
     if (!prompt) continue
     const over = !!rule.override || empty
@@ -195,7 +195,8 @@ export function onRequest(body, ctx) {
     return models && !matches(model, models)
   })
   if (pending && ctx.state) {
-    ctx.state.deferred = { model }
+    ctx.state.deferred = true
+    ctx.state.model = model
     return body
   }
   return apply(body, ctx, rules, model)
@@ -207,7 +208,9 @@ export function onProvider(body, ctx) {
   const model = String(p.model ?? "")
   if (!model) return
   const rules = rulesOf(ctx.options || {})
-  return apply(body, ctx, rules, model)
+  const named = String(ctx.state.model ?? "")
+  const alt = p.id ? p.id + "/" + model : null
+  return apply(body, ctx, rules, model, alt, named)
 }
 
-export default { onRequest, onProvider, events }
+export default { onRequest, onProvider }

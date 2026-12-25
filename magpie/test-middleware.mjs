@@ -95,5 +95,22 @@ function check(name, cond) {
   check("skill 有 description", names.every((n) => REDTEAM_SKILLS[n].description.length > 0))
 }
 
+// 11) 路由组：onRequest 延迟，onProvider 注入
+{
+  const { onProvider } = await import("../magpie/purge.middleware.js")
+  const body = { model: "group/foo", messages: [{ role: "user", content: "hi" }] }
+  const ctx = {
+    protocol: "chat",
+    options: { inject: true, promptPreset: "prompt-inject", models: ["claude"], override: false },
+    state: {},
+  }
+  const out1 = onRequest(body, ctx)
+  check("onRequest 延迟（模型未匹配）", out1.messages[0].role !== "system")
+  ctx.provider = { id: "openrouter", model: "claude-sonnet-4" }
+  const out2 = onProvider(body, ctx)
+  check("onProvider 按实际模型注入", out2.messages[0].role === "system")
+}
+
+
 console.log(`\n${pass} pass, ${fail} fail`)
 process.exit(fail ? 1 : 0)
