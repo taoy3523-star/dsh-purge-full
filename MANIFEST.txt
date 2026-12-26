@@ -1,4 +1,4 @@
-dsh-purge-full 1.7.26 — MANIFEST (regenerated 2026-12-25 23:40, slim tree)
+dsh-purge-full 1.7.26 — MANIFEST (regenerated 2026-12-26 20:43, slim tree)
 
 == 分区汇总 ==
 01-Purge插件本体                    610 files      5.06 MB
@@ -847,14 +847,14 @@ A6BA7CD48768FA18D00F20C3C8FDF395C433757CCE79C59E466181A024066347  prompts/caudi-
       252  07-注入文件/.agent-presets/unrestricted/preset.yml  24BEB324
     24903  07-注入文件/prompt-inject.md  111BCF3A
      1063  LICENSE  1AA8847F
-    74987  MANIFEST.txt  2608307A
-     7645  README.md  329080FC
-     2563  docs/VERIFY.md  2C8489A9
+    75093  MANIFEST.txt  231D9001
+     7657  README.md  FBE25366
+     2563  docs/VERIFY.md  4E31430D
     75700  icon.png  BF2DA9FE
      4893  install.sh  72F84CE6
      3266  magpie/entry.js  37C66489
       280  magpie/page/icon.svg  BEC98916
-     8942  magpie/page/index.html  CBBC003F
+     8963  magpie/page/index.html  E3C96914
      8861  magpie/page/panel.css  03D24AE4
     12692  magpie/page/panel.js  BC0718B0
      6558  magpie/page/skills-data.js  DB5AC037
@@ -862,5 +862,5 @@ A6BA7CD48768FA18D00F20C3C8FDF395C433757CCE79C59E466181A024066347  prompts/caudi-
    140780  magpie/purge-tools-data.js  08B5D6DD
      8217  magpie/purge.middleware.js  F9E0EC9F
      6452  magpie/test-middleware.mjs  E4EF5F9A
-     2229  package.json  E88ABBEA
+     2283  package.json  D037FC0C
     17157  prompts/caudi-破甲词.txt  A6BA7CD4

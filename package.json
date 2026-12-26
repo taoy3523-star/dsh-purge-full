@@ -1,7 +1,7 @@
 {
-  "name": "dsh-purge-magpie",
+  "name": "magpie-dsh-purge",
   "version": "1.7.26",
-  "description": "dsh-purge 的 Magpie 侧适配：把提示词注入（system prompt）、redteam 技能库、状态面板接进 Magpie 网关，同时完整保留 dsh-purge-community 1.7.26 的 DSH 插件本体。",
+  "description": "Magpie-dsh-purge 的 Magpie 侧适配：把提示词注入（system prompt）、redteam 技能库、状态面板接进 Magpie 网关，同时完整保留 dsh-purge-community 1.7.26 的 DSH 插件本体。",
   "type": "module",
   "main": "./magpie/entry.js",
   "exports": {
@@ -14,6 +14,7 @@
   },
   "license": "MIT",
   "keywords": [
+    "magpie-dsh-purge",
     "magpie",
     "magpie-plugin",
     "magpie-middleware",
@@ -41,20 +42,20 @@
     "MANIFEST.txt"
   ],
   "magpie": {
-    "name": "dsh-purge",
+    "name": "Magpie-dsh-purge",
     "icon": "./icon.png",
     "summary": {
       "en": "dsh-purge for Magpie: the same prompt injection, redteam skill library and purge panel, served through Magpie's gateway middleware and MCP tools. The DSH plugin bundle stays intact.",
-      "zh": "dsh-purge 的 Magpie 侧：提示词注入、redteam 技能库与状态面板，通过 Magpie 网关中间件与 MCP 工具提供；DSH 插件本体完整保留。"
+      "zh": "Magpie-dsh-purge 的 Magpie 侧：提示词注入、redteam 技能库与状态面板，通过 Magpie 网关中间件与 MCP 工具提供；DSH 插件本体完整保留。"
     },
     "middleware": "./magpie/purge.middleware.js",
     "page": {
-      "title": "dsh-purge",
+      "title": "Magpie-dsh-purge",
       "file": "magpie/page/index.html",
       "icon": "magpie/page/icon.svg",
       "titles": {
-        "zh": "dsh-purge 破甲",
-        "en": "dsh-purge"
+        "zh": "Magpie-dsh-purge 破甲",
+        "en": "Magpie-dsh-purge"
       }
     },
     "permissions": [
@@ -74,6 +75,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/taoy3523-star/dsh-purge-full.git"
+    "url": "git+https://github.com/taoy3523-star/Magpie-dsh-purge.git"
   }
 }
